@@ -51,6 +51,22 @@ final class SkipKitTests: XCTestCase {
         // XCTAssertNotNil(cache.getValue(for: key4), "newly added key overflowing cache should have been retained") // not necessarily true
     }
 
+    func testCachePutValueNilRemovesEntry() {
+        let cache = Cache<String, Int>(evictOnBackground: false)
+        cache.putValue(1, for: "a")
+        cache.putValue(2, for: "b")
+
+        // Precondition
+        XCTAssertEqual(cache.getValue(for: "a"), 1)
+
+        // Put nil and check for nil
+        cache.putValue(nil, for: "a")
+        XCTAssertNil(cache.getValue(for: "a"))
+
+        // Unrelated entry survives
+        XCTAssertEqual(cache.getValue(for: "b"), 2)
+    }
+
     func testMailComposerOptions() throws {
         let opts = MailComposerOptions(
             recipients: ["alice@example.com", "bob@example.com"],
